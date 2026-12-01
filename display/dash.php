@@ -249,7 +249,7 @@ function e($str): string {
                 <span class="callsign"><?= e($data['callsign'] ?? 'N/A') ?></span>
                 <span class="sub">
                     &nbsp;|&nbsp; Netz: <strong><?= e($data['network_name'] ?? '') ?></strong>
-                    &nbsp;|&nbsp; <?= e($data['backend'] ?? '') ?> v<?= e($data['api_version'] ?? '') ?>
+                    &nbsp;|&nbsp; <?= e($data['backend'] ?? '') ?> DB:<?= e($data['api_version'] ?? '') ?>
                 </span>
             </div>
             <div>
