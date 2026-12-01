@@ -19,6 +19,7 @@ if (is_readable("../include/config.php")) {
     $dashboardConfig = $dashboardRoot . 'include/config.php';
     $dashboardBaseDir = $dashboardRoot . 'include/basedir.php';
     $dashboardTgDb = $dashboardRoot . 'include/tgdb.php';
+    $version = "";
 } else {	
 	define('SVXLINK_CONF', '/etc/svxlink/svxlink.conf');
 	define('SVXLINK_LOG', '/var/log/svxlink');
@@ -27,6 +28,7 @@ if (is_readable("../include/config.php")) {
     $dashboardConfig = $dashboardRoot . '/include/config.php';
     $dashboardBaseDir = $dashboardRoot . '/include/basedir.php';
     $dashboardTgDb = $dashboardRoot . '/include/tgdb.php';
+    $version = DISPLAY_API_VERSION;
 }
 if ((defined ('debug')) && (debug > 0)) echo "SVXLINK_CONF: " . SVXLINK_CONF . "\n";
 if ((defined ('debug')) && (debug > 0)) echo "SVXLINK_LOG: " . SVXLINK_LOG . "\n";
@@ -616,6 +618,7 @@ function check_aprs() {
          } else {
             $dbversion = $dbversion . "(m)";
          }
+         $version = $dbversion;
          $dbversion = " db=\"" . $dbversion . "\"";
          /* Radio */
          $radioinfo = "";
@@ -740,6 +743,8 @@ $primaryReflector = count($reflectorSections) ? $reflectorSections[0] : '';
 $reflectors = build_reflectors($conf, $lines, $reflectorSections, $fmnetwork);
 $callsign = callsign_from_conf($conf, $logicNames, $reflectorSections);
 if (DL3EL_DB) {
+    $versionFile = DL3EL . "/dbversion";
+	$version = file_get_contents($versionFile);
 	check_aprs();
 	check_mqtt();
 	check_cron($fmnetwork,$callsign);
@@ -764,7 +769,7 @@ $primary = count($reflectors) ? $reflectors[0] : array('tg' => array('default' =
 $response = array(
     'ok' => true,
     'api' => 'mmdvm-display-svxlink',
-    'api_version' => DISPLAY_API_VERSION,
+    'api_version' => $version,
     'backend' => 'SVXLink',
     'dashboard' => array(
         'root' => $dashboardRoot,
