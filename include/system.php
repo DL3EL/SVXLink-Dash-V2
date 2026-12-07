@@ -52,7 +52,8 @@ if (defined('DL3EL_DARK_MODE') && (DL3EL_DARK_MODE === "yes")) {
 $voltageHTML = "<td style=\"background: $voltageColor;\">$voltageStatus</td>\n";
 
 // Operating System Info
-$os_info = shell_exec('lsb_release -d | awk -F"\t" \'{print $2}\'');
+//$os_info = shell_exec('lsb_release -d | awk -F"\t" \'{print $2}\'');
+$os_info = getOsVersion();
 if (file_exists('/usr/local/sbin/platformDetect.sh')) {
     $os_info = $os_info . "<br>" . shell_exec('/usr/local/sbin/platformDetect.sh');
 }
@@ -109,3 +110,19 @@ if (fopen($svxConfigFile,'r')) {
   </tr>
 </table>
 </fieldset>
+<?php
+
+function getOsVersion(): string
+{
+    if (is_readable('/etc/os-release')) {
+        $osRelease = parse_ini_file('/etc/os-release');
+        if (!empty($osRelease['PRETTY_NAME'])) {
+            return $osRelease['PRETTY_NAME'];
+        }
+    }
+
+    // Minimaler Fallback direkt über PHP-Bordmittel (z. B. "Linux")
+    return php_uname('s') . ' ' . php_uname('r');
+}
+
+
