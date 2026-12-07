@@ -1883,4 +1883,17 @@ function sa818_rssi_to_swert(int $rssi): string {
     
     return 'S0'; // Kein messbares Signal / Rauschen
 }
+
+function getOsVersion(): string
+{
+    if (is_readable('/etc/os-release')) {
+        $osRelease = parse_ini_file('/etc/os-release');
+        if (!empty($osRelease['PRETTY_NAME'])) {
+            return $osRelease['PRETTY_NAME'];
+        }
+    }
+
+    // Minimaler Fallback direkt über PHP-Bordmittel (z. B. "Linux")
+    return php_uname('s') . ' ' . php_uname('r');
+}
 ?>
