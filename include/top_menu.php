@@ -330,7 +330,11 @@ if (session_status() === PHP_SESSION_NONE) {
 	}
 ////// externe Links
 	echo '<a style = "padding-right: 5px; text-align: right; " <a style = "color: black;">&nbsp; <b>External:</b></a> ';
-	$max_links = 4;
+	if (defined('DL3EL_APRS_MSG')) { 
+	    $max_links = DL3EL_NR_OF_EXTERN;
+	} else{
+	    $max_links = 4;
+	}
 	for ($i = 1; $i < $max_links+1; $i++) {
 	    $link = "DL3EL_EXTERN{$i}";
 	    $name = "DL3EL_EXTERN{$i}_NAME";

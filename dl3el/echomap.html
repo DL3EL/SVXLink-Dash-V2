@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EchoLink Active Link Nodes Map</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Leaflet.markercluster -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 15px;
+      background-color: #f8f9fa;
+      border-bottom: 1px solid #dee2e6;
+      flex: 0 0 auto;
+    }
+    .page-header h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.2rem;
+    }
+    #map {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .map-presets {
+      font-size: 0.85rem;
+    }
+    .map-presets a {
+      text-decoration: none;
+      color: #0066cc;
+    }
+    .map-presets a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+    <div>
+      <h1>EchoLink Active Link Nodes <small style="font-size:0.65em;color:#6c757d;">(v5-APRS)</small></h1>
+      <div class="map-presets">
+        View:
+        <span id="my-location-menu" style="display: none;">
+          <a href="#" onclick="centerOnAprsLocation(); return false;"><strong>📍 Mein Standort</strong></a> |
+        </span>
+        <a href="#" onclick="showContinent('na'); return false;">N. America</a> |
+        <a href="#" onclick="showContinent('sa'); return false;">S. America</a> |
+        <a href="#" onclick="showContinent('eu'); return false;">Europe</a> |
+        <a href="#" onclick="showContinent('af'); return false;">Africa</a> |
+        <a href="#" onclick="showContinent('as'); return false;">Asia</a> |
+        <a href="#" onclick="showContinent('oc'); return false;">Oceania</a> |
+        <a href="#" onclick="showContinent('world'); return false;">World</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="map"></div>
+
+  <script>
+    const map = L.map('map', { maxZoom: 19 }).setView([50.11, 8.68], 5);
+
+    const continentViews = {
+      na: { lat: 45, lon: -100, zoom: 3 },
+      sa: { lat: -20, lon: -60, zoom: 3 },
+      eu: { lat: 52, lon: 15, zoom: 4 },
+      af: { lat: 5, lon: 20, zoom: 3 },
+      as: { lat: 40, lon: 95, zoom: 3 },
+      oc: { lat: -25, lon: 140, zoom: 4 },
+      world: { lat: 25, lon: 0, zoom: 2 }
+    };
+
+    function showContinent(continent) {
+      const view = continentViews[continent];
+      map.setView([view.lat, view.lon], view.zoom);
+    }
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // --- APRS-STANDORTAUSWERTUNG (ohne harten Root-Pfad) ---
+    let aprsCoords = null;
+    let userMarker = null;
+
+    // Ermittelt mögliche relative Basis-Ordner dynamisch:
+    // 1. Falls ?id=.../echomap.html in der URL steht (wie bei caller_extern.php)
+    // 2. Relativ zum aktuellen Ordner (./)
+    // 3. Relativ zum Unterordner dl3el/
+    function getCandidateBaseDirs() {
+      const dirs = [];
+
+      // 1. Aus URL-Parameter (?id=.../dl3el/echomap.html) auslesen
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const idParam = params.get('id');
+        if (idParam) {
+          const cleanId = idParam.split('#')[0].split('?')[0];
+          const lastSlash = cleanId.lastIndexOf('/');
+          if (lastSlash !== -1) {
+            dirs.push(cleanId.substring(0, lastSlash + 1));
+          }
+        }
+      } catch (e) {}
+
+      // 2. Direkt im selben Verzeichnis (wenn echomap.html direkt aufgerufen wird)
+      dirs.push('');
+
+      // 3. Im Unterverzeichnis dl3el/ (wenn aus dem Elternverzeichnis eingebunden)
+      dirs.push('dl3el/');
+
+      return [...new Set(dirs)];
+    }
+
+    function parseAprsPosition(posText) {
+      if (!posText) return null;
+      const match = posText.trim().match(/^(\d{2})(\d{2}\.\d+)([NS])\^(\d{3})(\d{2}\.\d+)([EW])/i);
+      if (!match) return null;
+
+      let lat = parseInt(match[1], 10) + parseFloat(match[2]) / 60;
+      if (match[3].toUpperCase() === 'S') lat = -lat;
+
+      let lon = parseInt(match[4], 10) + parseFloat(match[5]) / 60;
+      if (match[6].toUpperCase() === 'W') lon = -lon;
+
+      return { lat, lon };
+    }
+
+    function centerOnAprsLocation() {
+      if (!aprsCoords) return;
+      map.setView([aprsCoords.lat, aprsCoords.lon], 10);
+      if (userMarker) {
+        userMarker.openPopup();
+      }
+    }
+
+    async function updateAprsLocation(isInitialLoad = false) {
+      const ts = Date.now();
+      const baseDirs = getCandidateBaseDirs();
+
+      for (const baseDir of baseDirs) {
+        const posUrl = baseDir + 'aprs-follow.pos?t=' + ts;
+        try {
+          const response = await fetch(posUrl, { cache: 'no-store' });
+          if (!response.ok) {
+            console.info('[APRS-Debug] Nicht gefunden:', posUrl, 'Status:', response.status);
+            continue;
+          }
+
+          const text = await response.text();
+          const coords = parseAprsPosition(text);
+          if (!coords) {
+            console.warn('[APRS-Debug] Datei geladen, aber Format ungültig:', posUrl, JSON.stringify(text));
+            continue;
+          }
+
+          console.info('[APRS-Debug] Standort geladen von:', posUrl, coords);
+          aprsCoords = coords;
+          document.getElementById('my-location-menu').style.display = 'inline';
+
+          const popupHtml = `<strong>Mein Standort (APRS)</strong><br>${coords.lat.toFixed(5)}°, ${coords.lon.toFixed(5)}°`;
+
+          if (userMarker) {
+            userMarker.setLatLng([coords.lat, coords.lon]);
+            userMarker.setPopupContent(popupHtml);
+          } else {
+            userMarker = L.circleMarker([coords.lat, coords.lon], {
+              radius: 8,
+              color: '#ffffff',
+              weight: 2,
+              fillColor: '#e63946',
+              fillOpacity: 0.9
+            }).addTo(map).bindPopup(popupHtml);
+          }
+
+          if (isInitialLoad) {
+            map.setView([coords.lat, coords.lon], 10);
+          }
+          return;
+        } catch (err) {
+          console.warn('[APRS-Debug] Fehler bei:', posUrl, err.message);
+        }
+      }
+
+      if (!aprsCoords) {
+        document.getElementById('my-location-menu').style.display = 'none';
+      }
+    }
+
+    updateAprsLocation(true);
+    setInterval(() => updateAprsLocation(false), 60000);
+
+    // --- ECHOLINK STATIONEN ---
+    const markerLayer = L.markerClusterGroup({
+      chunkedLoading: true
+    });
+    map.addLayer(markerLayer);
+
+    const markers = new Map();
+
+    async function updateStations() {
+      const targetUrl = 'https://www.echolink.org/location_json?mode=details';
+      const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl);
+
+      try {
+        let response;
+        try {
+          response = await fetch(targetUrl);
+          if (!response.ok) throw new Error('Direktabruf fehlgeschlagen');
+        } catch (e) {
+          response = await fetch(proxyUrl);
+        }
+
+        if (!response.ok) {
+          throw new Error('HTTP error ' + response.status);
+        }
+
+        const stations = await response.json();
+        const current = new Set();
+
+        for (const station of stations.locations) {
+          if (station.lat == null || station.lon == null || !station.c) {
+            continue;
+          }
+
+          current.add(station.c);
+
+          let marker = markers.get(station.c);
+          if (marker) {
+            marker.setLatLng([station.lat, station.lon]);
+          } else {
+            marker = L.marker([station.lat, station.lon]);
+            markerLayer.addLayer(marker);
+            markers.set(station.c, marker);
+          }
+
+          marker.bindPopup(
+            '<strong>' + station.c + '</strong><br>' +
+            (station.loc || '') +
+            (station.nearby ? '<br>(' + station.nearby + ')' : '') +
+            (station.freq ? '<br>' + station.freq : '')
+          );
+        }
+
+        for (const [c, marker] of markers) {
+          if (!current.has(c)) {
+            markerLayer.removeLayer(marker);
+            markers.delete(c);
+          }
+        }
+      } catch (err) {
+        console.error('Unable to update stations:', err);
+      }
+    }
+
+    updateStations();
+    setInterval(updateStations, 60000);
+  </script>
+</body>
+</html>
