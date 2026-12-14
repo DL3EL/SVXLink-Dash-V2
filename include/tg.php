@@ -2,9 +2,7 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-include_once "config.php";         
-include_once "tools.php";        
-include_once "functions.php";    
+include_once "settings.php";
 /*
 if (check_network($fmnetwork,"uk.wide.svxlink.uk")) {
   include_once "tgdb_uk.php";    

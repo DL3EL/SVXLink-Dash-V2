@@ -2,8 +2,7 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-include_once "../include/config.php";
-include_once "../include/functions.php";
+include_once "../include/settings.php";
 ?>
 <!DOCTYPE html>
 <html lang="en">

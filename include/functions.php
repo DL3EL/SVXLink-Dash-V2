@@ -1048,6 +1048,15 @@ function display_config($config) {
         
         return $config;
     }
+
+function parse_svx_ini($filename, $process_sections = true, $scanner_mode = INI_SCANNER_RAW) {
+    if (!is_readable($filename)) {
+        return false;
+    }
+    $content = file_get_contents($filename);
+    $content = preg_replace('/("[^"]*")|#/s', '$1;#', $content);
+    return parse_ini_string($content, $process_sections, $scanner_mode);
+}
     
     function save_svxconfig($configFile, $svxconfig_post) {
         // Open the file for writing
@@ -1501,10 +1510,10 @@ echo "<br>Stat: $cmd";
       file_put_contents($db_File, $add2log,FILE_APPEND);
     }
 
-    function getfmnetwork (&$nodeinfo = null) {
+    function getfmnetwork (&$nodeinfo = null, &$callsign = null) {
       $svxConfigFile = SVXCONFPATH . SVXCONFIG;
-      if (fopen($svxConfigFile,'r')) { 
-        $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW);
+      $svxconfig = parse_svx_ini($svxConfigFile);
+      if (is_array($svxconfig)) {
         $section = "GLOBAL";
         if (isset($svxconfig[$section]['LOGICS'])) {
           $logics_all = $svxconfig[$section]['LOGICS'];
@@ -1534,7 +1543,15 @@ echo "<br>Stat: $cmd";
               $nodeinfo = $svxconfig[$section]['NODE_INFO_FILE'];
           }
         }
-      } else {
+        // NEU: Callsign aus derselben Sektion auslesen, wenn der Parameter übergeben wurde
+        if ($callsign !== null) {
+            if (isset($svxconfig[$section]['CALLSIGN'])) {
+                $callsign = $svxconfig[$section]['CALLSIGN'];
+            } else {
+                $callsign = "NOCALL";
+            }
+        }
+       } else {
           $fmnetwork = "confErr";
       }
       return $fmnetwork;
@@ -1546,8 +1563,10 @@ echo "<br>Stat: $cmd";
 //DTMF_CTRL_PTY = /tmp/dtmf_svx
       $section = "SimplexLogic";
       $dtmf_pty = "/tmp/dtmf_svx";
-      if (fopen($svxConfigFile,'r')) { 
-        $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW);
+      $svxconfig = parse_svx_ini($svxConfigFile);
+      if (is_array($svxconfig)) {
+//      if (fopen($svxConfigFile,'r')) { 
+//        $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW);
 // get logics
         $check_logics = explode(",",$svxconfig['GLOBAL']['LOGICS']);
    
@@ -1570,17 +1589,13 @@ echo "<br>Stat: $cmd";
     return $dtmf_pty;
 }
     function start_mqtt() {
-      $svxConfigFile = SVXCONFPATH . SVXCONFIG;
-      $callsign = "N0Call";
-      if (fopen($svxConfigFile,'r')) { 
-        $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW);
-        if (isset($svxconfig['ReflectorLogic'])) {
-          $section = 'ReflectorLogic';
-        } else {
-          $section = 'SimplexLogic';
-        }	 
-        $callsign = isset($svxconfig[$section]['CALLSIGN']) ? $svxconfig[$section]['CALLSIGN'] : 'NOCALL';
-      }  
+      global $callsign;
+      
+      // Fallback, falls start_mqtt() doch einmal ohne settings.php aufgerufen wird
+      if (empty($callsign)) {
+        $callsign = "NOCALL";
+      }
+
       $mqtt_script = shell_exec("pgrep fmn-mqtt.pl");
       if (strlen($mqtt_script) || file_exists("/usr/local/bin/mqtt-simple") || file_exists("/usr/bin/mqtt-simple")) {
 //      if ((!strlen($mqtt_script)) && (file_exists("/usr/local/bin/mqtt-simple"))) {
@@ -1651,6 +1666,7 @@ echo "<br>Stat: $cmd";
     }
 
     function update_db($autoupdate,$callsign) {
+      global $fmnetwork;
 /*
         if ((defined ('debug')) && (debug > 0)) {
             $logtext =  "Debug ist eingeschaltet, kein Update möglich..\n";

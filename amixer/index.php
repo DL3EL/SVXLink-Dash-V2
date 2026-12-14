@@ -157,8 +157,10 @@ function getAmixerRange($input) {
 
 /// SC & MIke Info from svxlink.conf & system, skip var from config.php
     $svxConfigFile = SVXCONFPATH."/".SVXCONFIG;
-    if (fopen($svxConfigFile,'r')) {
-        $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW); 
+    $svxconfig = parse_svx_ini($svxConfigFile);
+    if (is_array($svxconfig)) {
+//    if (fopen($svxConfigFile,'r')) {
+//        $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW); 
         $sc_port_rxname = $svxconfig['SimplexLogic']['RX']; 
         $sc_port_rx = $svxconfig[$sc_port_rxname]['AUDIO_DEV']; 
         $sc_port_txname = $svxconfig['SimplexLogic']['TX']; 

@@ -2,8 +2,7 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-include_once "config.php";         
-include_once "tools.php";        
+include_once "settings.php";
 //include_once __DIR__.'/functions.php';
 //require_once __DIR__.'/include/config.php';
 //function open_for_edit($filename) {

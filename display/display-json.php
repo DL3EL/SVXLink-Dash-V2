@@ -34,7 +34,7 @@ if ((defined ('debug')) && (debug > 0)) echo "SVXLINK_CONF: " . SVXLINK_CONF . "
 if ((defined ('debug')) && (debug > 0)) echo "SVXLINK_LOG: " . SVXLINK_LOG . "\n";
 function get_network() {
     $svxConfigFile = SVXCONFPATH . SVXCONFIG;
-    $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW);
+    $svxconfig = parse_svx_ini($svxConfigFile,true,INI_SCANNER_RAW);
     $section = "ReflectorLogic";
     $fmnetwork_all = isset($svxconfig[$section]['HOSTS']) ? $svxconfig[$section]['HOSTS'] : $fmnetwork =$svxconfig[$section]['DNS_DOMAIN'];
 	$fmnetwork_arry = explode(",", $fmnetwork_all);
