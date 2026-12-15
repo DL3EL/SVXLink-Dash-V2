@@ -101,7 +101,7 @@ if (strlen($svx_running)) {
       $svxConfigFile = SVXCONFPATH."/".SVXCONFIG;
    }
    if (fopen($svxConfigFile,'r')) {
-      $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW); 
+//      $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW); 
    }
 // status_pty
    $status_pty = isset($svxconfig['SimplexLogic']['STATE_PTY']) ? $svxconfig['SimplexLogic']['STATE_PTY'] : "n/a";
