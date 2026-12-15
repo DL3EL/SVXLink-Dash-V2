@@ -1057,12 +1057,6 @@ function parse_svx_ini($filename, $process_sections = true, $scanner_mode = INI_
     // Alle Zeilen, die mit # (auch nach Leerzeichen/Tabs) beginnen, komplett leeren
     $content = preg_replace('/^\s*#.*$/m', '', $content);
     return parse_ini_string($content, $process_sections, $scanner_mode);
-    // Ersetzt # nur durch ;#, wenn es NICHT innerhalb von '...' oder "..." steht
-    $content = preg_replace_callback('/("[^"]*"|\'[^\']*\')|#/', function ($matches) {
-        return $matches[0] === '#' ? ';#' : $matches[0];
-    }, $content);
-//    $content = preg_replace('/("[^"]*")|#/s', '$1;#', $content);
-    return parse_ini_string($content, $process_sections, $scanner_mode);
 }
     
     function save_svxconfig($configFile, $svxconfig_post) {
