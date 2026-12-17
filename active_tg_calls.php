@@ -1,5 +1,6 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) { session_start(); }
+if (!headers_sent() && session_status() === PHP_SESSION_NONE) {
+    session_start(); }
 include_once "include/settings.php";
 include_once "include/tgdb.php";
 

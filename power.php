@@ -1,5 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
+if (!headers_sent() && session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 include_once "include/settings.php";
@@ -46,9 +46,11 @@ include_once "include/settings.php";
     <div class="text"style = "padding-right:230px">
 <center><p style = "margin-top:5px;margin-bottom:0px;">
 <?php
-$svxConfigFile = '/etc/svxlink/svxlink.conf';
-    if (fopen($svxConfigFile,'r')) 
-       { $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW); 
+    $svxConfigFile = SVXCONFPATH."/".SVXCONFIG;
+    $svxconfig = parse_svx_ini($svxConfigFile);
+    if (is_array($svxconfig)) {
+//    if (fopen($svxConfigFile,'r')) {
+         $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW); 
          $callsign = $svxconfig['ReflectorLogic']['CALLSIGN'];}
     else { $callsign="NOCALL";}
 ?>
