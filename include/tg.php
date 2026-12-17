@@ -1,5 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
+if (!headers_sent() && session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 include_once "settings.php";
