@@ -1,5 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
+if (!headers_sent() && session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 include_once "include/settings.php";
@@ -10,10 +10,12 @@ $svx_include = true;
 
 $svxConfigFile = SVXCONFPATH . "/" . SVXCONFIG;
 
+$svxconfig = parse_svx_ini($svxConfigFile);
+/*
 if (file_exists($svxConfigFile)) {
     $svxconfig = parse_ini_file($svxConfigFile, true, INI_SCANNER_RAW); 
 }
-
+*/
 echo '<table style="margin-bottom:0px;border:0; border-collapse:collapse; background-color:#f1f1f1;"><tr style="border:none;background-color:#f1f1f1;">';
 
 if ($_SESSION['auth'] !== 'AUTHORISED') {
