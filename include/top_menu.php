@@ -131,10 +131,10 @@ a.hreflink:hover {
 	}    
 */ 
 // FM-Funknetz WebChat
-	if ((defined('DL3EL_WEBCHAT')) && (DL3EL_WEBCHAT === "no")) {
+	if ((defined('DL3EL_WEBCHAT')) && (DL3EL_WEBCHAT === "yes")) {
+//	    echo '<a class="hreflink" href="./caller_extern.php?id=https://dashboard.fm-funknetz.de/chat_jd10/?call=' . $callsign . ' target="WEBC" rel="noopener noreferrer"">FMN WebChat | </a> ';
+	    echo '<a class="hreflink" href="https://dashboard.fm-funknetz.de/chat_jd10/?call=' . $callsign . '" target="WEBC" rel="noopener noreferrer">FMN WebChat | </a> ';
 	    // do not display Chat in Menu
-	} else {
-	    echo '<a class="hreflink" href="./caller_extern.php?id=https://chat.fm-funknetz.de/index.php?call=' . $callsign . '">FMN WebChat | </a> ';
 	}    
 	//<!--<a href="./dtmf.php" style = "color: #0000ff;">Dtmf</a> | -->
 	//<!--<a href="./audio.php" style = "color: #0000ff;">Audio </a> | -->
