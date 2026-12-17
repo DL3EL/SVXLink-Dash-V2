@@ -17,10 +17,6 @@ a.hreflink:hover {
 </style>
 
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 if (!isset($svx_include)) {
     include_once "../include/settings.php";
     include_once "../include/tgdb.php";    
