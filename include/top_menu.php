@@ -1,3 +1,8 @@
+<?php
+if (!headers_sent() && session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+?>
 <style>
 a.hreflink:link,
 a.hreflink:visited {
@@ -11,10 +16,6 @@ a.hreflink:hover {
 }
 </style>
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
     $knowledgeFile = DL3EL . "/knowledge";
     if (file_exists($knowledgeFile)) {
 	$knowledge = trim(shell_exec('cat ' . $knowledgeFile));

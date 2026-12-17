@@ -1,3 +1,8 @@
+<?php
+if (!headers_sent() && session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+?>
 <style>
 a.hreflink:link,
 a.hreflink:visited {

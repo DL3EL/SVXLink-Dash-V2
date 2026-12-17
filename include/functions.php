@@ -166,9 +166,13 @@ function getEchoLinkProxy() {
 // if public proxy configured, selet one, which is free
      if ((defined ('debug')) && (debug > 0)) echo "EP0: $echoproxy<br>";
       if(strpos($echoproxy,"Disconnected from EchoLink proxy")) {
+        $logtext = "Disconnected from EcholinkProxy: $eproxy\n";
+        addsvxlog($logtext);
         $eproxy = "PUBLIC";
       }  
       if(strpos($echoproxy,"Access denied to EchoLink proxy")){
+        $logtext = "Access denied from EcholinkProxy: $eproxy\n";
+        addsvxlog($logtext);
         $eproxy = "PUBLIC";
       }
       $svxEchoConfigFile = MODULEPATH . ECHOLINKCONFIG;
