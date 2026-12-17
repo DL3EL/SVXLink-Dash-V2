@@ -150,7 +150,7 @@ a.hreflink:hover {
 	    }    
 //	}    
 	if ((defined('DL3EL_QSOLINK')) && (DL3EL_QSOLINK === "yes")) {
-	    echo '<a class="hreflink" href="./caller_extern.php?id=https://qsolink.websdrbordeaux.fr/dashboard.html">QSOLinkDB | </a> ';
+	    echo '<a class="hreflink" href="./caller_extern.php?id=https://dash.qsolinktools.com/">QSOLinkDB | </a> ';
 	}
 	if ((defined('DL3EL_UK_NET')) && (DL3EL_UK_NET === "yes")) {
 	    if (!check_network($fmnetwork,$uknetwork)) {
