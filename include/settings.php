@@ -11,9 +11,12 @@ $dbversion = is_readable($dbversionFile) ? trim(file_get_contents($dbversionFile
 // $dbversion = shell_exec('cat ' . $dbversionFile);
 
 // svxlink.conf einmalig zentral einlesen und Grundwerte bereitstellen
-$svxConfigFile = SVXCONFPATH . SVXCONFIG;
-$svxconfig = parse_svx_ini($svxConfigFile);
-$fmnetwork = getfmnetwork($nodeinfo,$callsign);
+if ((defined ('debug')) && (debug > 0)) echo "settings.php, Call:" . $callsign . ", Network:" . $fmnetwork . "<br>";
+if (($fmnetwork ==="") || ($callsign === "NOCALL")) {
+    $svxConfigFile = SVXCONFPATH . SVXCONFIG;
+    $svxconfig = parse_svx_ini($svxConfigFile);
+    $fmnetwork = getfmnetwork($nodeinfo,$callsign);
+}    
 
 // Netzwerk-Konstanten
 $uknetwork = "uk.wide.svxlink.uk";

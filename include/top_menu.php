@@ -309,6 +309,12 @@ a.hreflink:hover {
 		echo '<a class="hreflink" href="./caller.php?id=amixer/index" id="amixer">AMixer</a> | ';
 	    }
 	}
+	$os_info = getOsVersion();
+	if (strncmp($os_info, "Alpine", 6) === 0) {
+	    if ((defined ('debug')) && (debug > 0)) echo "Current OS:" . $os_info . "<br>";
+	    $serverIp = $_SERVER['SERVER_ADDR'];
+	    echo '<a class="hreflink" href="http://' . $serverIp . '/setup/ id="setup">Setup</a> | ';
+	}
 //	echo '<a class="hreflink" href="./editor.php?id=power" style = "color: green;">Power</a></p>';
 	echo '<a class="hreflink" href="./caller.php?id=power/index" >Power</a></p>';
 //	echo '<a href="./caller_extern.php?id=http://relais.dl3el.de/FM-Funknetz/hilfe.html style = "color: #0000ff;">Hilfe</a> | ';
