@@ -1918,40 +1918,4 @@ function getOsVersion(): string
     return php_uname('s') . ' ' . php_uname('r');
 }
 
-function aprsToQthLocator(string $coordString): string {
-    // String an '^' aufteilen (z. B. "5009.20N" und "00839.42E")
-    [$latStr, $lonStr] = explode('^', trim($coordString));
-
-    // Breite (Latitude) in Dezimalgrad umrechnen
-    $latDir = strtoupper(substr($latStr, -1));
-    $latDeg = (int) substr($latStr, 0, 2);
-    $latMin = (float) substr($latStr, 2, -1);
-    $lat = ($latDeg + $latMin / 60.0) * ($latDir === 'S' ? -1 : 1);
-
-    // Länge (Longitude) in Dezimalgrad umrechnen
-    $lonDir = strtoupper(substr($lonStr, -1));
-    $lonDeg = (int) substr($lonStr, 0, 3);
-    $lonMin = (float) substr($lonStr, 3, -1);
-    $lon = ($lonDeg + $lonMin / 60.0) * ($lonDir === 'W' ? -1 : 1);
-
-    // Versatz für das Maidenhead-System addieren
-    $lon += 180.0;
-    $lat += 90.0;
-
-    // 1. Paar: Field (Großbuchstaben A-R)
-    $fieldLon = chr(65 + (int) floor($lon / 20));
-    $fieldLat = chr(65 + (int) floor($lat / 10));
-
-    // 2. Paar: Square (Ziffern 0-9)
-    $squareLon = (int) floor(fmod($lon, 20) / 2);
-    $squareLat = (int) floor(fmod($lat, 10));
-
-    // 3. Paar: Subsquare (Großbuchstaben A-X)
-    $subLon = chr(65 + (int) floor((fmod($lon, 2) * 60) / 5));
-    $subLat = chr(65 + (int) floor((fmod($lat, 1) * 60) / 2.5));
-
-    return $fieldLon . $fieldLat . $squareLon . $squareLat . $subLon . $subLat;
-// Beispielaufruf: echo aprsToQthLocator('5009.20N^00839.42E'); // Ausgabe: JO40HD
-}
-
 ?>

@@ -316,8 +316,9 @@ a.hreflink:hover {
 	    echo '<a class="hreflink" href="http://' . $serverIp . '/setup/">Setup</a> | ';
 	}
 //	echo '<a class="hreflink" href="./editor.php?id=power" style = "color: green;">Power</a></p>';
-	echo '<a class="hreflink" href="./caller.php?id=power/index" >Power</a></p>';
-//	echo '<a href="./caller_extern.php?id=http://relais.dl3el.de/FM-Funknetz/hilfe.html style = "color: #0000ff;">Hilfe</a> | ';
+	echo '<a class="hreflink" href="./caller.php?id=power/index" >Power</a>';
+	echo "&nbsp;&nbsp;";
+	echo '<a  href="./caller_extern.php?id=relaiskarte.php" style = "text-align: left; border-radius:8px; color:white;border-color:transparent; background-color:green; font-size:14px;" id="info">&nbsp;&nbsp;Relaiskarte&nbsp;&nbsp;</a></p>';
 	if ((defined('DL3EL_APRS_MSG')) && (DL3EL_APRS_MSG === "yes")) {
 	    echo '<a class="hreflink" href="./caller.php?id=aprs0" >APRS Monitor</a> ';
 	    echo '<a style = "padding-right: 5px; text-align: right; " <a style = "color: black;"> <b>Display Logs:</b></a> ';
