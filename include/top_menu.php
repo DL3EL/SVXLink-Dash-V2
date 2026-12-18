@@ -313,7 +313,7 @@ a.hreflink:hover {
 	if (strncmp($os_info, "Alpine", 6) === 0) {
 	    if ((defined ('debug')) && (debug > 0)) echo "Current OS:" . $os_info . "<br>";
 	    $serverIp = $_SERVER['SERVER_ADDR'];
-	    echo '<a class="hreflink" href="http://' . $serverIp . '/setup/ id="setup">Setup</a> | ';
+	    echo '<a class="hreflink" href="http://' . $serverIp . '/setup/>Setup</a> | ';
 	}
 //	echo '<a class="hreflink" href="./editor.php?id=power" style = "color: green;">Power</a></p>';
 	echo '<a class="hreflink" href="./caller.php?id=power/index" >Power</a></p>';
