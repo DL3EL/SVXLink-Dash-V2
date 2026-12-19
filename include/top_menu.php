@@ -317,10 +317,10 @@ a.hreflink:hover {
 	}
 //	echo '<a class="hreflink" href="./editor.php?id=power" style = "color: green;">Power</a></p>';
 	echo '<a class="hreflink" href="./caller.php?id=power/index" >Power</a>';
-//	echo "&nbsp;&nbsp;";
-//	echo '<a  href="./caller_extern.php?id=relaiskarte.php" style = "text-align: left; border-radius:8px; color:white;border-color:transparent; background-color:green; font-size:14px;" id="info">&nbsp;&nbsp;Relaiskarte&nbsp;&nbsp;</a></p>';
-echo "</p>";
 	if ((defined('DL3EL_APRS_MSG')) && (DL3EL_APRS_MSG === "yes")) {
+	    echo "&nbsp;&nbsp;";
+	    echo '<a  href="./caller_extern.php?id=relaiskarte.php" style = "text-align: left; border-radius:8px; color:white;border-color:transparent; background-color:green; font-size:14px;" id="info">&nbsp;&nbsp;Relaiskarte&nbsp;&nbsp;</a></p>';
+	    echo "</p>";
 	    echo '<a class="hreflink" href="./caller.php?id=aprs0" >APRS Monitor</a> ';
 	    echo '<a style = "padding-right: 5px; text-align: right; " <a style = "color: black;"> <b>Display Logs:</b></a> ';
 	    echo '<a class="hreflink" href="./caller.php?file=loga" id="log">APRS Log</a> | ';
@@ -329,6 +329,7 @@ echo "</p>";
 		echo '<a class="hreflink" class="hreflink" href="./caller.php?file=logb" id="log">APRS MQTT | </a> ';
 	    }
 	} else {
+	    echo "</p>";
 	    echo '<a style = "padding-right: 5px; text-align: right; " <a style = "color: black;"> <b>Display Log:</b></a> ';
 	}    
 	if ((file_exists('/var/log/svxreflector')) || (file_exists('/var/log/svxreflector.log'))) {
