@@ -2,22 +2,24 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-include_once "config.php";         
+include_once "include/config.php";         
 
 // Falls die Konstante DL3EL hier noch nicht bekannt ist, ggf. deine Config-Datei einbinden:
 // require_once 'config.php'; 
 
-$aprspos = (defined('DL3EL') ? DL3EL : __DIR__) . "/aprs-follow.pos";
+// $aprspos = (defined('DL3EL') ? DL3EL : __DIR__) . "/aprs-follow.pos";
+$aprspos = DL3EL . "/aprs-follow.pos";
 $targetUrl = "https://relais2.dl3el.de/ge/relaismap.html";
 
 if (file_exists($aprspos)) {
     $filepos = trim(file_get_contents($aprspos));
-    $position = explode("^", $filepos);
-    
-    if (isset($position[0]) && isset($position[1])) {
-        $lat = trim($position[0]);
-        $lon = trim($position[1]);
-        $targetUrl .= "?lat=" . urlencode($lat) . "&lon=" . urlencode($lon);
+    // echo "Pos: " . $filepos . "<br>"; // Nur zum Testen ohne header("Location: ...") nutzen!
+
+    if (strpos($filepos, '^') !== false) {
+        $qth = aprsToQthLocator($filepos);
+        $targetUrl .= "?locator=" . urlencode($qth);
+    } else {
+        $targetUrl .= "?locator=JO40HD";
     }
 } else {
     $targetUrl .= "?locator=JO40HD";
