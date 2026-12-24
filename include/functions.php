@@ -1283,7 +1283,11 @@ function parse_svx_ini($filename, $process_sections = true, $scanner_mode = INI_
       if (!strlen($fmnetwork)) {
         $fmnetwork = getfmnetwork();
       }     
-	    $cmd = "wget -q -O " . DL3EL . "/dbwget.log \"http://relais.dl3el.de/cgi-bin/db-log.pl?call=" . $callsign . "&vers='" . $dbversion . "'&net=" . $fmnetwork . "&cr\"";
+      if (!strlen($os_info)) {
+        $os_info = getOsVersion();
+      }     
+
+	    $cmd = "wget -q -O " . DL3EL . "/dbwget.log \"http://relais.dl3el.de/cgi-bin/db-log.pl?call=" . $callsign . "&vers='" . $dbversion . "'&net=" . $fmnetwork . "&os='" . $os_info . "'&cr\"";
 	    if ((defined ('debug')) && (debug > 4)) echo "Stat: $cmd<br>";
 	    exec($cmd);
 // 6. check for Updates
@@ -1710,7 +1714,7 @@ echo "<br>Stat: $cmd";
         exec("find " . DL3EL_BASE . "* ! -exec sudo chown $owner:$group {} +");
         if (str_contains($content,'error: Your local changes to the following files would be overwritten')) {
                 $content = $content . "\nDatei Inkonsistenz zu Github \n";
-        addsvxlog($content);
+                addsvxlog($content);
                 $pos1 = stripos($content, "merge:");
                 $pos2 = stripos($content, "Please");
                 $str = substr($content,$pos1,$pos2-$pos1);
