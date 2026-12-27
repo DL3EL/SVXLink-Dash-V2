@@ -106,7 +106,8 @@
 //if (SHOWPTT=="TRUE") {
 $mikeType = defined('DL3EL_MIKE_TYPE') ? DL3EL_MIKE_TYPE : "";
 $webaudio = defined('DL3EL_WEBAUDIO') ? DL3EL_WEBAUDIO : "yes";
-if ((defined('SHOWPTT')) && (SHOWPTT=="TRUE")) {
+$show_ptt = defined('SHOWPTT') ? SHOWPTT : "FALSE";
+if ($show_ptt === "TRUE") {
     if ($mikeType === "QX18") {
         $command = "pgrep -f 'ptt_listener.py'";
         exec($command, $output, $returnCode);
@@ -141,7 +142,7 @@ if ((defined('SHOWPTT')) && (SHOWPTT=="TRUE")) {
     }        
 }
 */
-if ((file_exists('/etc/systemd/system/svxlink-node.service')) && ($_SESSION['auth'] === "AUTHORISED")) {
+if ((file_exists('/etc/systemd/system/svxlink-node.service')) && ($_SESSION['auth'] === "AUTHORISED") && ($show_ptt === "TRUE")) {
     echo '<button class="button link" onclick="playAudioToggle(8001, this)">
     <b><img src="images/speaker.png" alt="" style="vertical-align:middle">&nbsp;RX Monitor</b>
     </button>';
