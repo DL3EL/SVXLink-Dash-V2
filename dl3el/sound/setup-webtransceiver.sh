@@ -20,7 +20,7 @@ chmod +x "$APP_DIR/ensure-tls.sh" "$APP_DIR/patch-svxlink.py"
 
 # 3. Apache-Module & SSL-VirtualHost per sudo cp aktivieren
 if [ -d "/etc/apache2/mods-available" ]; then
-    for mod in ssl.load ssl.conf proxy.load proxy.conf proxy_http.load proxy_wstunnel.load rewrite.load; do
+    for mod in ssl.load ssl.conf socache_shmcb.load proxy.load proxy.conf proxy_http.load proxy_wstunnel.load rewrite.load; do
         [ -f "/etc/apache2/mods-available/$mod" ] && sudo cp "/etc/apache2/mods-available/$mod" "/etc/apache2/mods-enabled/$mod"
     done
 
