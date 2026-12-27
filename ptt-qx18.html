@@ -203,7 +203,7 @@ if (defined('DL3EL_MIKE_MIKE_STRING')) {
         $extMike = $matches[1];
         if ((defined ('debug')) && (debug > 0)) echo $extMike . " gefunden.<br>";
     } else {
-        echo "UACDemoV10 QX18 Mikrofon nicht gefunden.<br>";
+        if ((defined ('debug')) && (debug > 0)) echo "UACDemoV10 QX18 Mikrofon nicht gefunden.<br>";
         return -1;
     }
 
