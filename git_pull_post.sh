@@ -13,7 +13,7 @@ fi
 echo "Test, alles gut"
 # 1. Einmalige Einrichtung (v1)
 if [ ! -f "$SOUND_DIR/.setup_done_v1" ] && [ -f "$SOUND_DIR/setup-webtransceiver.sh" ]; then
-    echo "Starte einmalige Web-Transceiver Einrichtung (v1)..."
+    echo "Starte einmalige Web-Transceiver Einrichtung (v1)...: " "$SOUND_DIR/setup-webtransceiver.sh" "$WEB_ROOT" "$SOUND_DIR"
     chmod +x "$SOUND_DIR/setup-webtransceiver.sh"
     if bash "$SOUND_DIR/setup-webtransceiver.sh" "$WEB_ROOT" "$SOUND_DIR"; then
         touch "$SOUND_DIR/.setup_done_v1"
