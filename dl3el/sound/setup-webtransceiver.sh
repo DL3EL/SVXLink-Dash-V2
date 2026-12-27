@@ -25,7 +25,7 @@ if [ -d "/etc/apache2/mods-available" ]; then
     done
 
     # Echtes DocumentRoot aus der laufenden HTTP-Konfiguration ermitteln (damit HTTP & HTTPS 100% identisch sind)
-    APACHE_DOC_ROOT=$(grep -hrn "^\s*DocumentRoot" /etc/apache2/sites-enabled/ 2>/dev/null | head -n 1 | awk '{print $2}' | tr -d '"')
+    APACHE_DOC_ROOT=$(apache2ctl -S 2>/dev/null | grep -m1 "Main DocumentRoot:" | awk -F'"' '{print $2}')
     APACHE_DOC_ROOT="${APACHE_DOC_ROOT:-/var/www/html}"
 
     cat << EOF > "$TMP_SETUP/svx-dashboard-ssl.conf"
