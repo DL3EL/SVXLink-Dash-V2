@@ -15,10 +15,17 @@ echo "snd-aloop" > "$TMP_SETUP/modules-aloop.conf"
 sudo cp "$TMP_SETUP/modules-aloop.conf" /etc/modules-load.d/svx-aloop.conf
 
 # 2. SSL-Zertifikat erzeugen
-chmod +x "$APP_DIR/ensure-tls.sh" "$APP_DIR/patch-svxlink.py"
-"$APP_DIR/ensure-tls.sh"
+bash "$APP_DIR/ensure-tls.sh"
 
-# 3. Apache-Module & SSL-VirtualHost per sudo cp aktivieren
+# 3. svxlink.conf in /tmp patchen & per sudo cp zurückschreiben (VOR Apache-Restart!)
+cp /etc/svxlink/svxlink.conf "$TMP_SETUP/svxlink.conf"
+if python3 "$APP_DIR/patch-svxlink.py" "$TMP_SETUP/svxlink.conf" | grep -q "erfolgreich erweitert"; then
+    sudo cp /etc/svxlink/svxlink.conf /etc/svxlink/svxlink.conf.bak_webtrx
+    sudo cp "$TMP_SETUP/svxlink.conf" /etc/svxlink/svxlink.conf
+    sudo systemctl restart svxlink
+fi
+
+# 4. Apache-Module & SSL-VirtualHost per sudo cp aktivieren
 if [ -d "/etc/apache2/mods-available" ]; then
     for mod in ssl.load ssl.conf socache_shmcb.load proxy.load proxy.conf proxy_http.load proxy_wstunnel.load rewrite.load; do
         if [ -f "/etc/apache2/mods-available/$mod" ] && [ ! -e "/etc/apache2/mods-enabled/$mod" ]; then
@@ -26,9 +33,7 @@ if [ -d "/etc/apache2/mods-available" ]; then
         fi
     done
 
-
-    # Echtes DocumentRoot aus der laufenden HTTP-Konfiguration ermitteln (damit HTTP & HTTPS 100% identisch sind)
-    APACHE_DOC_ROOT=$(apache2ctl -S 2>/dev/null | grep -m1 "Main DocumentRoot:" | awk -F'"' '{print $2}')
+    APACHE_DOC_ROOT=$(/usr/sbin/apache2ctl -S 2>/dev/null | grep -m1 "Main DocumentRoot:" | awk -F'"' '{print $2}')
     APACHE_DOC_ROOT="${APACHE_DOC_ROOT:-/var/www/html}"
 
     cat << EOF > "$TMP_SETUP/svx-dashboard-ssl.conf"
@@ -54,15 +59,9 @@ if [ -d "/etc/apache2/mods-available" ]; then
 </IfModule>
 EOF
     sudo cp "$TMP_SETUP/svx-dashboard-ssl.conf" /etc/apache2/sites-enabled/svx-dashboard-ssl.conf
-    sudo systemctl restart apache2
-fi
-
-# 4. svxlink.conf in /tmp patchen & per sudo cp zurückschreiben
-cp /etc/svxlink/svxlink.conf "$TMP_SETUP/svxlink.conf"
-if python3 "$APP_DIR/patch-svxlink.py" "$TMP_SETUP/svxlink.conf" | grep -q "erfolgreich erweitert"; then
-    sudo cp /etc/svxlink/svxlink.conf /etc/svxlink/svxlink.conf.bak_webtrx
-    sudo cp "$TMP_SETUP/svxlink.conf" /etc/svxlink/svxlink.conf
-    sudo systemctl restart svxlink
 fi
 
 rm -rf "$TMP_SETUP"
+
+# Apache erst 2 Sekunden später im Hintergrund neu starten, damit git_pull_post.sh noch sauber abschließt!
+nohup bash -c "sleep 2 && sudo systemctl restart apache2" >/dev/null 2>&1 &
