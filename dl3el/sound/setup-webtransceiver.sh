@@ -31,7 +31,7 @@ if [ -d "/etc/apache2/mods-available" ]; then
     cat << EOF > "$TMP_SETUP/svx-dashboard-ssl.conf"
 <IfModule mod_ssl.c>
     <VirtualHost *:443>
-        DocumentRoot $WEB_ROOT
+        DocumentRoot $APACHE_DOC_ROOT
 
         SSLEngine on
         SSLCertificateFile /etc/ssl/svx-dashboard/cert.pem
@@ -42,7 +42,7 @@ if [ -d "/etc/apache2/mods-available" ]; then
         RewriteCond %{HTTP:Upgrade} =websocket [NC]
         RewriteRule /ws/radio ws://127.0.0.1:8085/ws/radio [P,L]
 
-        <Directory $WEB_ROOT>
+        <Directory $APACHE_DOC_ROOT>
             Options Indexes FollowSymLinks
             AllowOverride All
             Require all granted
