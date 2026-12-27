@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-WEB_ROOT="__WEB_ROOT__"
-APP_DIR="__APP_DIR__"
+WEB_ROOT="${1:-/var/www/html}"
+APP_DIR="${2:-/var/www/html/dl3el/sound}"
 
 TMP_SETUP="/tmp/svx-setup"
 mkdir -p "$TMP_SETUP"
