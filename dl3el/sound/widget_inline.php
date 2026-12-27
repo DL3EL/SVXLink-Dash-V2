@@ -19,7 +19,7 @@
   <!-- Kompakter RX-Pegel-Regler -->
   <div style="display: inline-flex; align-items: center; gap: 4px; color: #333;" title="RX-Audio Verstärkung im Browser">
     <span>RX:</span>
-    <input type="range" id="svx-rx-vol" min="0.5" max="5.0" step="0.1" value="2.5" style="width: 65px; cursor: pointer;">
+    <input type="range" id="svx-rx-vol" min="0.5" max="5.0" step="0.1" value="1.0" style="width: 65px; cursor: pointer;">
     <span id="svx-rx-val" style="min-width: 28px; font-weight: bold;">2.5x</span>
   </div>
 </div>
