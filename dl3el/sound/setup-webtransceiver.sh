@@ -21,8 +21,11 @@ chmod +x "$APP_DIR/ensure-tls.sh" "$APP_DIR/patch-svxlink.py"
 # 3. Apache-Module & SSL-VirtualHost per sudo cp aktivieren
 if [ -d "/etc/apache2/mods-available" ]; then
     for mod in ssl.load ssl.conf socache_shmcb.load proxy.load proxy.conf proxy_http.load proxy_wstunnel.load rewrite.load; do
-        [ -f "/etc/apache2/mods-available/$mod" ] && sudo cp "/etc/apache2/mods-available/$mod" "/etc/apache2/mods-enabled/$mod"
+        if [ -f "/etc/apache2/mods-available/$mod" ] && [ ! -e "/etc/apache2/mods-enabled/$mod" ]; then
+            sudo cp "/etc/apache2/mods-available/$mod" "/etc/apache2/mods-enabled/$mod"
+        fi
     done
+
 
     # Echtes DocumentRoot aus der laufenden HTTP-Konfiguration ermitteln (damit HTTP & HTTPS 100% identisch sind)
     APACHE_DOC_ROOT=$(apache2ctl -S 2>/dev/null | grep -m1 "Main DocumentRoot:" | awk -F'"' '{print $2}')
