@@ -105,8 +105,9 @@
 <?php 
 //if (SHOWPTT=="TRUE") {
 $mikeType = defined('DL3EL_MIKE_TYPE') ? DL3EL_MIKE_TYPE : "";
+$webaudio = defined('DL3EL_WEBAUDIO') ? DL3EL_WEBAUDIO : "yes";
 if ((defined('SHOWPTT')) && (SHOWPTT=="TRUE")) {
-    if (($mikeType === "QX18") || ($mikeType === "WebAudio")) {
+    if ($mikeType === "QX18") {
         $command = "pgrep -f 'ptt_listener.py'";
         exec($command, $output, $returnCode);
         $procs = count($output);
@@ -140,7 +141,7 @@ if ((defined('SHOWPTT')) && (SHOWPTT=="TRUE")) {
     }        
 }
 */
-if ((file_exists('/etc/systemd/system/svxlink-node.service')) && ($_SESSION['auth'] === "AUTHORISED") && ($mikeType !== "WebAudio")) {
+if ((file_exists('/etc/systemd/system/svxlink-node.service')) && ($_SESSION['auth'] === "AUTHORISED")) {
     echo '<button class="button link" onclick="playAudioToggle(8001, this)">
     <b><img src="images/speaker.png" alt="" style="vertical-align:middle">&nbsp;RX Monitor</b>
     </button>';
@@ -151,7 +152,7 @@ if ($_SESSION['auth'] === "AUTHORISED") {
         include_once "ref_change.php";
     }
 }   
-   if ($mikeType === "WebAudio") {
+   if ($webaudio === "yes") {
         // 1. Watchdog im Hintergrund aufrufen (prüft Zertifikat & startet backend.py)
         $soundDir = rtrim(DL3EL, '/') . '/sound';
         $soundWd  = $soundDir . '/sound-wd.sh';
