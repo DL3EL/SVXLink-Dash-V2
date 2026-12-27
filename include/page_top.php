@@ -104,8 +104,9 @@
 <!-- PTT button -->
 <?php 
 //if (SHOWPTT=="TRUE") {
+$mikeType = defined('DL3EL_MIKE_TYPE') ? DL3EL_MIKE_TYPE : "";
 if ((defined('SHOWPTT')) && (SHOWPTT=="TRUE")) {
-    if ((defined('DL3EL_MIKE_TYPE')) && (DL3EL_MIKE_TYPE === "QX18")) {
+    if (($mikeType === "QX18") || ($mikeType === "WebAudio")) {
         $command = "pgrep -f 'ptt_listener.py'";
         exec($command, $output, $returnCode);
         $procs = count($output);
@@ -127,7 +128,9 @@ if ((defined('SHOWPTT')) && (SHOWPTT=="TRUE")) {
     }        
 //        include_once "ptt-qx18.html";
 //        include_once "ptt.html";
-}
+} else {
+    $mikeType = "";
+}        
 /*
 // now including the volume buttons
     if ((defined('DL3EL_MIKE_TYPE')) && (DL3EL_MIKE_TYPE === "QX18")) {
@@ -137,7 +140,7 @@ if ((defined('SHOWPTT')) && (SHOWPTT=="TRUE")) {
     }        
 }
 */
-if ((file_exists('/etc/systemd/system/svxlink-node.service')) && ($_SESSION['auth'] === "AUTHORISED")) {
+if ((file_exists('/etc/systemd/system/svxlink-node.service')) && ($_SESSION['auth'] === "AUTHORISED") && ($mikeType !== "WebAudio")) {
     echo '<button class="button link" onclick="playAudioToggle(8001, this)">
     <b><img src="images/speaker.png" alt="" style="vertical-align:middle">&nbsp;RX Monitor</b>
     </button>';
@@ -148,7 +151,16 @@ if ($_SESSION['auth'] === "AUTHORISED") {
         include_once "ref_change.php";
     }
 }   
-   
+   if ($mikeType === "WebAudio") {
+        // 1. Watchdog im Hintergrund aufrufen (prüft Zertifikat & startet backend.py)
+        $soundDir = rtrim(DL3EL, '/') . '/sound';
+        $soundWd  = $soundDir . '/sound-wd.sh';
+        if (file_exists($soundWd)) {
+            exec("bash " . escapeshellarg($soundWd) . " check " . escapeshellarg($soundDir) . " >/dev/null 2>&1 &");
+        }
+        // 2. Kompaktes Web-Transceiver-Widget direkt hier einbetten
+        include_once $soundDir . "/widget_inline.php";
+    } 
 ///
 ?>
 

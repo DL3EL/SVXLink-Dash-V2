@@ -1922,4 +1922,12 @@ function getOsVersion(): string
     return php_uname('s') . ' ' . php_uname('r');
 }
 
+function sound_wd() {
+  $soundDir = rtrim(DL3EL, '/') . '/sound';
+  $soundWd  = $soundDir . '/sound-wd.sh';
+  if (file_exists($soundWd)) {
+      exec("bash " . escapeshellarg($soundWd) . " check " . escapeshellarg($soundDir) . " >/dev/null 2>&1 &");
+  }
+}  
+
 ?>
