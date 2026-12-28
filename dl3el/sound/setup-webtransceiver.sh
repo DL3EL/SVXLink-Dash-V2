@@ -1,6 +1,12 @@
 #!/bin/bash
 set -e
 
+# Abbruch bei Alpine Linux (wird dort nicht unterstützt)
+if [ -f /etc/alpine-release ] || grep -qi "alpine" /etc/os-release 2>/dev/null; then
+    echo "Alpine Linux erkannt – Installation des Web-Transceivers wird übersprungen."
+    exit 0
+fi
+
 WEB_ROOT="${1:-/var/www/html}"
 APP_DIR="${2:-/var/www/html/dl3el/sound}"
 
