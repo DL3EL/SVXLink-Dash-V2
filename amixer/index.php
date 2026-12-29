@@ -190,7 +190,7 @@ function getAmixerRange($input) {
 // ELenata Image von DG7AA:
 // AUDIO_DEV = alsa:fe_pi_capture
 // hier noch auf Multi Tx erweitern
-        $sc_port_tx = $svxconfig["Tx1"]['AUDIO_DEV']; 
+        $sc_port_tx = $svxconfig[$sc_port_txname]['AUDIO_DEV']; 
         if ($sc_port_tx === "alsa:svx_tx_out") {
             $dg7aa_image = 1;
             $card_start = 0;
