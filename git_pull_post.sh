@@ -16,7 +16,8 @@ if [ ! -f "$SOUND_DIR/.setup_done_v1" ] && [ -f "$SOUND_DIR/setup-webtransceiver
     echo "Starte einmalige Web-Transceiver Einrichtung (v1)...: " "$SOUND_DIR/setup-webtransceiver.sh" "$WEB_ROOT" "$SOUND_DIR"
     if bash "$SOUND_DIR/setup-webtransceiver.sh" "$WEB_ROOT" "$SOUND_DIR"; then
         touch "$SOUND_DIR/.setup_done_v1"
-        echo "Web-Transceiver Einrichtung (v1) erfolgreich abgeschlossen."
+        echo "Web-Transceiver Einrichtung (v1) erfolgreich abgeschlossen. Rechner wird neu gestartet"
+		sudo shutdown -r now
     else
         echo "Fehler bei setup-webtransceiver.sh!"
     fi
