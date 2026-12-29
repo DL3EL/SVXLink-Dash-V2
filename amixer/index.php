@@ -198,6 +198,10 @@ function getAmixerRange($input) {
             $dg7aa_image = 0;
             $card_start = strpos($sc_port_tx, 'CARD=')+5;
         }    
+        if ($sc_port_tx === "alsa:links_out") {
+            $dg7aa_image = 1;
+            $card_start = 0;
+        }    
         if ($card_start !== false) {
             if ($dg7aa_image) {
                 $card_string = $sc_port_cmp;
@@ -216,6 +220,10 @@ function getAmixerRange($input) {
         } else {    
             $dg7aa_image = 0;
             $card_start = strpos($sc_port_rx, 'CARD=')+5;
+        }    
+        if ($sc_port_rx === "alsa:links_in") {
+            $dg7aa_image = 1;
+            $card_start = 0;
         }    
         if ($card_start !== false) {
             if ($dg7aa_image) {
