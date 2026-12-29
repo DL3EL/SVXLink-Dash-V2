@@ -83,12 +83,17 @@ function get_current_amixer_values() {
     return $current_values;
 }
 */
-function get_current_amixer_values_tx($sc,$svxRadio) {
+function get_current_amixer_values_tx($sc,$svxRadio,$sc_port_cmp) {
     if ((defined ('debug')) && (debug > 1)) echo "get_current_amixer_values_tx, für Karte: [$sc]<br>";
     $mic_output = execute_amixer("sudo amixer -c" . $sc . " cget numid=4");
     if ($svxRadio === "Elenata") {
-        $headphone_output = execute_amixer("sudo amixer -c" . $sc . " cget numid=10");
-        $capture_output = execute_amixer("sudo amixer -c" . $sc . " cget numid=2");
+        if ($sc_port_cmp === "sndrpiproto") {
+            $headphone_output = execute_amixer("sudo amixer -c" . $sc . " cget numid=1");
+            $capture_output = execute_amixer("sudo amixer -c" . $sc . " cget numid=3");
+        } else {
+            $headphone_output = execute_amixer("sudo amixer -c" . $sc . " cget numid=10");
+            $capture_output = execute_amixer("sudo amixer -c" . $sc . " cget numid=2");
+        }        
     } else {    
         $headphone_output = execute_amixer("sudo amixer -c" . $sc . " cget numid=6");
         $capture_output = execute_amixer("sudo amixer -c" . $sc . " cget numid=8");
@@ -280,6 +285,15 @@ if ((defined ('debug')) && (debug > 0)) echo "TX (Lautsprecher): $sc_tx_cmp [Ind
             'mic' => 32, // numid=4
             'capture' => 15 // numid=2
         ];
+        if ($sc_port_cmp ==="sndrpiproto") {
+            $numid_hp = 1;
+            $numid_cp = 3;
+            $numid_mi = 3;
+        } else {
+            $numid_hp = 10;
+            $numid_cp = 2;
+            $numid_mi = 4;
+        }
 if ((defined ('debug')) && (debug > 0)) {
     echo "<br>MaxValues alt:<br>";
     print_r($max_values);
@@ -288,11 +302,11 @@ if ((defined ('debug')) && (debug > 0)) {
 //    echo "Gefundener Minimalwert Mike 2: " . $range_mi['min'] . "<br>";
 //    echo "Gefundener Maximalwert Mike 2: " . $range_mi['max'] . "<br>";
 }
-    $output_lo = shell_exec("amixer -c" . $sc_tx ." cget numid=10");
+    $output_lo = shell_exec("amixer -c" . $sc_tx ." cget " . $numid_hp);
     $range_lo = getAmixerRange($output_lo);
-    $output_mi = shell_exec("amixer -c" . $sc_tx ." cget numid=4");
+    $output_mi = shell_exec("amixer -c" . $sc_tx ." cget " . $numid_mi);
     $range_mi = getAmixerRange($output_mi);
-    $output_cp = shell_exec("amixer -c" . $sc_tx ." cget numid=2");
+    $output_cp = shell_exec("amixer -c" . $sc_tx ." cget " . $numid_cp);
     $range_cp = getAmixerRange($output_cp);
         $max_values = [
             'headphone' => $range_lo['max'], // numid=10
@@ -356,7 +370,7 @@ if ((defined ('debug')) && (debug > 0)) {
 }
 }
 // Get current values from amixer
-    $current_values = get_current_amixer_values_tx($sc_tx,$svxRadio);
+    $current_values = get_current_amixer_values_tx($sc_tx,$svxRadio,$sc_port_cmp);
     if ($sc_tx !== $sc_rx) {
         $current_values_rx = get_current_amixer_values_rx($sc_rx);
     }    
