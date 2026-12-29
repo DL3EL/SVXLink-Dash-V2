@@ -155,15 +155,37 @@ function getAmixerRange($input) {
         $sc_port_cmp = DL3EL_SC_STRING;
     }
 
-/// SC & MIke Info from svxlink.conf & system, skip var from config.php
+/// SC & Mike Info from svxlink.conf & system, skip var from config.php
     $svxConfigFile = SVXCONFPATH."/".SVXCONFIG;
     $svxconfig = parse_svx_ini($svxConfigFile);
     if (is_array($svxconfig)) {
-//    if (fopen($svxConfigFile,'r')) {
-//        $svxconfig = parse_ini_file($svxConfigFile,true,INI_SCANNER_RAW); 
-        $sc_port_rxname = $svxconfig['SimplexLogic']['RX']; 
+        $logics = $svxconfig['GLOBAL']['LOGICS'];
+        $logic = explode(",", $logics);
+        $logicsArray = array_map('trim', explode(',', $logics));
+        if (in_array('SimplexLogic', $logicsArray)) {
+            $logic = 'SimplexLogic';
+        } elseif (in_array('RepeaterLogic', $logicsArray)) {
+            $logic = 'RepeaterLogic';
+        } else {
+            echo "Keine der beiden Logiken gefunden.";
+            return;
+        }
+        if ($svxconfig[$logic]['RX'] === "Voter") {
+            $receivers = $svxconfig['Voter']['RECEIVERS'];
+            $rx_name = explode(",", $receivers);
+            $sc_port_rxname = $rx_name[0];
+        } else {
+            $sc_port_rxname = $svxconfig[$logic]['RX']; 
+        }   
+        if ((defined ('debug')) && (debug > 0)) echo "RX Name: $sc_port_rxname<br>";
         $sc_port_rx = $svxconfig[$sc_port_rxname]['AUDIO_DEV']; 
-        $sc_port_txname = $svxconfig['SimplexLogic']['TX']; 
+        if ($svxconfig[$logic]['TX'] === "MultiTx") {
+            $transceivers = $svxconfig['MultiTx']['TRANSMITTERS'];
+            $tx_name = explode(",", $transceivers);
+            $sc_port_txname = $tx_name[0];
+        } else {
+            $sc_port_txname = $svxconfig[$logic]['TX']; 
+        }    
 // ELenata Image von DG7AA:
 // AUDIO_DEV = alsa:fe_pi_capture
 // hier noch auf Multi Tx erweitern
@@ -230,6 +252,8 @@ if ((defined ('debug')) && (debug > 0)) echo "TX (Lautsprecher): $sc_tx_cmp [Ind
 /*
  show all numids: sudo amixer -c1 controls
  show all numids: sudo amixer -c1 contents
+ neue Elenata:
+ amixer -D hw:sndrpiproto scontrols
 */
     if ($svxRadio === "Elenata") {
 /*
