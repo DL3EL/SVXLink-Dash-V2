@@ -25,7 +25,7 @@ if [ ! -f "$SOUND_DIR/.setup_done_v1" ] && [ -f "$SOUND_DIR/setup-webtransceiver
         echo "=================================================================="
         # Signaldatei im JSON-Format für renderRebootBanner() anlegen & Reboot in 60s planen
         printf '{"ts":%s,"reason":"Web-Transceiver Einrichtung abgeschlossen"}' "$(date +%s)" > /tmp/svx_reboot_pending
-        sudo shutdown -r "Web-Transceiver Einrichtung abgeschlossen" >/dev/null 2>&1 &
+        sudo shutdown -r +1 "Web-Transceiver Einrichtung abgeschlossen" >/dev/null 2>&1 &
     else
         echo "Fehler bei setup-webtransceiver.sh!"
     fi
