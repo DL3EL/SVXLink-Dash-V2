@@ -1811,8 +1811,11 @@ echo "<br>Stat: $cmd";
         echo '<textarea name="content" rows="35" cols="72">' . htmlspecialchars($content) . '</textarea><br>';
         // Ganz am Ende deiner update.php (nach der Log-Ausgabe):
         // Lädt das Hauptfenster NUR DANN neu, wenn durch das Update ein Reboot geplant wurde
-        if (file_exists('/tmp/svx_reboot_pending') && function_exists('renderRebootBanner')) {
-          renderRebootBanner();
+        if (file_exists('/tmp/svx_reboot_pending')) {
+            echo '<script>setTimeout(() => { 
+              const topUrl = window.top.location.origin + window.top.location.pathname;
+              window.top.location.href = topUrl + "?reload=" + Date.now(); 
+          }, 3000);</script>';
         }
     }
 // tackle CodeInjection
