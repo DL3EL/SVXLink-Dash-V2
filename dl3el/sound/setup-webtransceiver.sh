@@ -14,7 +14,7 @@ TMP_SETUP="/tmp/svx-setup"
 mkdir -p "$TMP_SETUP"
 
 # 1. ALSA Loopback dauerhaft über System-Configs aktivieren (greift spätestens nach Reboot)
-echo "options snd-aloop pcm_substreams=4" > "$TMP_SETUP/svx-aloop.conf"
+echo "options snd-aloop pcm_substreams=4 index=5" > "$TMP_SETUP/svx-aloop.conf"
 sudo cp "$TMP_SETUP/svx-aloop.conf" /etc/modprobe.d/svx-aloop.conf
 
 echo "snd-aloop" > "$TMP_SETUP/modules-aloop.conf"

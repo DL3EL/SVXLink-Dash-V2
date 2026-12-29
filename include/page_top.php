@@ -112,7 +112,9 @@ if (defined('DL3EL_WEBAUDIO')) {
 } else {
     $webaudio = (strncmp($os_info, "Alpine", 6) === 0)?  "no" : "yes";
 }        
-
+if ($_SESSION['auth'] !== 'AUTHORISED') {
+    $webaudio = "no";
+}    
 $show_ptt = defined('SHOWPTT') ? SHOWPTT : "FALSE";
 if ($show_ptt === "TRUE") {
     if ($mikeType === "QX18") {
