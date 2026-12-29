@@ -105,7 +105,14 @@
 <?php 
 //if (SHOWPTT=="TRUE") {
 $mikeType = defined('DL3EL_MIKE_TYPE') ? DL3EL_MIKE_TYPE : "";
-$webaudio = defined('DL3EL_WEBAUDIO') ? DL3EL_WEBAUDIO : "yes";
+//$webaudio = defined('DL3EL_WEBAUDIO') ? DL3EL_WEBAUDIO : "yes";
+//$os_info = getOsVersion();
+if (defined('DL3EL_WEBAUDIO')) {
+    $webaudio = DL3EL_WEBAUDIO;
+} else {
+    $webaudio = (strncmp($os_info, "Alpine", 6) === 0)?  "no" : "yes";
+}        
+
 $show_ptt = defined('SHOWPTT') ? SHOWPTT : "FALSE";
 if ($show_ptt === "TRUE") {
     if ($mikeType === "QX18") {
