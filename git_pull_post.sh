@@ -10,25 +10,29 @@ if [ -z "$SOUND_DIR" ]; then
     echo "Erklärung: das ist ein Test für eine zukünftige Erweiterung des Updateverfahrens.\n"
     exit 0
 fi
-echo "Test, alles gut"
+echo "prüfen, ob etwas zu tun ist..."
 # 1. Einmalige Einrichtung (v1)
 if [ ! -f "$SOUND_DIR/.setup_done_v1" ] && [ -f "$SOUND_DIR/setup-webtransceiver.sh" ]; then
+	# Eigentümer auf svxlink:svxlink setzen (da sudo git pull als root läuft)
+	sudo chown -R svxlink:svxlink "$SOUND_DIR"
     echo "Starte einmalige Web-Transceiver Einrichtung (v1)...: " "$SOUND_DIR/setup-webtransceiver.sh" "$WEB_ROOT" "$SOUND_DIR"
     if bash "$SOUND_DIR/setup-webtransceiver.sh" "$WEB_ROOT" "$SOUND_DIR"; then
         touch "$SOUND_DIR/.setup_done_v1"
-		# Eigentümer auf svxlink:svxlink setzen (da sudo git pull als root läuft)
-		sudo chown -R svxlink:svxlink "$SOUND_DIR"
-		echo '<div style="background:#c0392b; color:#fff; padding:15px; margin:10px 0; border-radius:6px; font-size:16px; font-weight:bold; text-align:center;">'
-        echo 'ACHTUNG: Erstinstallation des Web-Transceivers abgeschlossen!<br>'
-        echo 'Der Raspberry Pi startet JETZT automatisch neu, um die Sound-Treiber zu aktivieren.<br>'
-        echo 'Bitte ca. 30–60 Sekunden warten und die Seite danach neu laden.'
-        echo '</div>'
-        echo "Web-Transceiver Einrichtung (v1) erfolgreich abgeschlossen. Rechner wird neu gestartet"
+        echo "=================================================================="
+        echo "ACHTUNG: Erstinstallation des Web-Transceivers abgeschlossen!"
+        echo "Der Raspberry Pi startet in 60 Sekunden automatisch neu."
+        echo "Im Dashboard kann der Neustart bei Bedarf abgebrochen werden."
+        echo "=================================================================="
+        date +%s > /tmp/svx_reboot_pending
+        sudo shutdown -r "Web-Transceiver Einrichtung abgeschlossen" >/dev/null 2>&1 &
+         echo "Web-Transceiver Einrichtung (v1) erfolgreich abgeschlossen. Rechner wird neu gestartet"
 		sleep 2
 		sudo shutdown -r now
     else
         echo "Fehler bei setup-webtransceiver.sh!"
     fi
+else 
+	echo "nein, alles gut"
 fi
 
 # 2. Backend-Prozess neu starten (mit dem gefundenen $SOUND_DIR)
