@@ -157,8 +157,11 @@ if (isset($_POST['btnRestart']))
         $ip = isset($_SERVER['REMOTE_ADDR'])? $_SERVER['REMOTE_ADDR'] : '0';;
         $logtext = "system shutdown, manual, by $ip\n";
         addsvxlog($logtext);
-        $command = "sudo shutdown -r now 2>&1";
-        exec($command,$screen,$retval);
+        include_once "../include/func_reboot.php";
+        scheduleSystemReboot();
+
+//        $command = "sudo shutdown -r now 2>&1";
+//        exec($command,$screen,$retval);
 }
 
 if (isset($_POST['btnrstshari']))

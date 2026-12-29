@@ -61,6 +61,7 @@
         $nodeinfo = "";
         $fmnetwork = getfmnetwork($nodeinfo);
     }     
+
 ?>
 <center><p style = "margin-top:5px;margin-bottom:0px;">
 <span style = "font-size: 32px;letter-spacing:4px;font-family: &quot;sans-serif&quot;, sans-serif;font-weight:500;color:PaleBlue"><?php echo $callsign;?></span>
@@ -90,6 +91,8 @@
     } else {
         include_once "top_menu.php"; 
     }
+include_once "func_reboot.php"; 
+if (function_exists('renderRebootBanner')) renderRebootBanner();
 ?>
 <div class="content"><center>
 <div style = "margin-top:0px;">

@@ -23,11 +23,9 @@ if [ ! -f "$SOUND_DIR/.setup_done_v1" ] && [ -f "$SOUND_DIR/setup-webtransceiver
         echo "Der Raspberry Pi startet in 60 Sekunden automatisch neu."
         echo "Im Dashboard kann der Neustart bei Bedarf abgebrochen werden."
         echo "=================================================================="
-        date +%s > /tmp/svx_reboot_pending
+        # Signaldatei im JSON-Format für renderRebootBanner() anlegen & Reboot in 60s planen
+        printf '{"ts":%s,"reason":"Web-Transceiver Einrichtung abgeschlossen"}' "$(date +%s)" > /tmp/svx_reboot_pending
         sudo shutdown -r "Web-Transceiver Einrichtung abgeschlossen" >/dev/null 2>&1 &
-         echo "Web-Transceiver Einrichtung (v1) erfolgreich abgeschlossen. Rechner wird neu gestartet"
-		sleep 2
-		sudo shutdown -r now
     else
         echo "Fehler bei setup-webtransceiver.sh!"
     fi
