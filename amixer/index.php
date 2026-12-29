@@ -186,6 +186,7 @@ function getAmixerRange($input) {
         } else {
             $sc_port_txname = $svxconfig[$logic]['TX']; 
         }    
+        if ((defined ('debug')) && (debug > 0)) echo "TX Name: $sc_port_txname<br>";
 // ELenata Image von DG7AA:
 // AUDIO_DEV = alsa:fe_pi_capture
 // hier noch auf Multi Tx erweitern
