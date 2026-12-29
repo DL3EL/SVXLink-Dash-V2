@@ -159,7 +159,22 @@ function getAmixerRange($input) {
     if (defined('DL3EL_SC_STRING')) {
         $sc_port_cmp = DL3EL_SC_STRING;
     }
-
+// fix numids
+    if ($svxRadio === "Elenata") {
+        if ($sc_port_cmp ==="sndrpiproto") {
+            $numid_hp = 1;
+            $numid_cp = 3;
+            $numid_mi = 3;
+        } else {
+            $numid_hp = 10;
+            $numid_cp = 2;
+            $numid_mi = 4;
+        }
+    } else {
+        $numid_hp = 6;
+        $numid_cp = 8;
+        $numid_mi = 4;
+    }
 /// SC & Mike Info from svxlink.conf & system, skip var from config.php
     $svxConfigFile = SVXCONFPATH."/".SVXCONFIG;
     $svxconfig = parse_svx_ini($svxConfigFile);
@@ -302,11 +317,11 @@ if ((defined ('debug')) && (debug > 0)) {
 //    echo "Gefundener Minimalwert Mike 2: " . $range_mi['min'] . "<br>";
 //    echo "Gefundener Maximalwert Mike 2: " . $range_mi['max'] . "<br>";
 }
-    $output_lo = shell_exec("amixer -c" . $sc_tx ." cget " . $numid_hp);
+    $output_lo = shell_exec("amixer -c" . $sc_tx ." cget numid=" . $numid_hp);
     $range_lo = getAmixerRange($output_lo);
-    $output_mi = shell_exec("amixer -c" . $sc_tx ." cget " . $numid_mi);
+    $output_mi = shell_exec("amixer -c" . $sc_tx ." cget numid=" . $numid_mi);
     $range_mi = getAmixerRange($output_mi);
-    $output_cp = shell_exec("amixer -c" . $sc_tx ." cget " . $numid_cp);
+    $output_cp = shell_exec("amixer -c" . $sc_tx ." cget numid=" . $numid_cp);
     $range_cp = getAmixerRange($output_cp);
         $max_values = [
             'headphone' => $range_lo['max'], // numid=10
@@ -342,15 +357,15 @@ if ((defined ('debug')) && (debug > 0)) {
    echo "<br>MaxValues alt:<br>";
     print_r($max_values);
  }   
-    $output_hp = shell_exec("amixer -c" . $sc_tx ." cget numid=6");
+    $output_hp = shell_exec("amixer -c" . $sc_tx ." cget numid=" . $numid_hp);
     $range_hp = getAmixerRange($output_hp);
     if ($sc_port_rx === $sc_port_tx) {
-        $output_mi = shell_exec("amixer -c" . $sc_tx ." cget numid=4");
+        $output_mi = shell_exec("amixer -c" . $sc_tx ." cget numid=" . $numid_mi);
     } else {
-        $output_mi = shell_exec("amixer -c" . $sc_rx ." cget numid=6");
+        $output_mi = shell_exec("amixer -c" . $sc_rx ." cget numid=" . $numid_hp);
     }        
     $range_mi = getAmixerRange($output_mi);
-    $output_cp = shell_exec("amixer -c" . $sc_tx ." cget numid=8");
+    $output_cp = shell_exec("amixer -c" . $sc_tx ." cget numid=" . $numid_cp);
     $range_cp = getAmixerRange($output_cp);
 
         $max_values = [
@@ -476,10 +491,11 @@ if ((defined ('debug')) && (debug > 0)) {
             $headphone_percentage = intval($_POST['headphone']);
             $headphone_value = ($headphone_percentage / 100) * $max_values['headphone'];
             echo "Card: $sc $headphone_value<br>";
+            exec("sudo amixer -c" . $sc_tx . " cget numid=" . $numid_hp ." " . escapeshellarg($headphone_value));
             if ($svxRadio === "Elenata") {
-                exec("sudo amixer -c" . $sc_tx . " cset numid=10 " . escapeshellarg($headphone_value));
+//                exec("sudo amixer -c" . $sc_tx . " cget numid=" . $numid_hp ." " . escapeshellarg($headphone_value));
             } else {    
-                exec("sudo amixer -c" . $sc_tx . " cset numid=6 " . escapeshellarg($headphone_value));
+//                exec("sudo amixer -c" . $sc_tx . " cset numid=6 " . escapeshellarg($headphone_value));
             }    
         }
 
@@ -501,10 +517,11 @@ if ((defined ('debug')) && (debug > 0)) {
             $capture_percentage = intval($_POST['capture']);
             $capture_value = ($capture_percentage / 100) * $max_values['capture'];
 //            exec("sudo amixer -c" . $sc_tx . " cset numid=8 " . escapeshellarg($capture_value));
+            exec("sudo amixer -c" . $sc_tx . " cget numid=" . $numid_hp ." " . escapeshellarg($headphone_value));
             if ($svxRadio === "Elenata") {
-                exec("sudo amixer -c" . $sc_tx . " cset numid=2 " . escapeshellarg($capture_value));
+//                exec("sudo amixer -c" . $sc_tx . " cset numid=2 " . escapeshellarg($capture_value));
             } else {    
-                exec("sudo amixer -c" . $sc_tx . " cset numid=8 " . escapeshellarg($capture_value));
+//                exec("sudo amixer -c" . $sc_tx . " cset numid=8 " . escapeshellarg($capture_value));
             }    
         }
         if ((defined ('debug')) && (debug > 0)) echo "vor autogain values: $autogain<br>";
